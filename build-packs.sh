@@ -79,7 +79,7 @@ while IFS=$'\t' read -r key name repo; do
     }
 
     # Every front cover libretro has for this console (one API call).
-    if ! curl -fsSL "${auth[@]}" -m 120 "https://api.github.com/repos/libretro-thumbnails/$repo/git/trees/master?recursive=1" -o "$d/tree.json" ||
+    if ! curl -fsSL --retry 4 --retry-delay 15 --retry-all-errors "${auth[@]}" -m 120 "https://api.github.com/repos/libretro-thumbnails/$repo/git/trees/master?recursive=1" -o "$d/tree.json" ||
        [ "$(jq -r '.truncated' "$d/tree.json")" = "true" ]; then
         keep_previous "libretro listing failed"; continue
     fi
