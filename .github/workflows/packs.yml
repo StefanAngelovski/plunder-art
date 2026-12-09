@@ -1,0 +1,91 @@
+# Weekly: build Plunder's cover packs from libretro-thumbnails and publish them
+# as a release. The app reads releases/latest/download/manifest.json.
+name: Build cover packs
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # Mondays 04:17 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Build one console only (e.g. GBA); empty = all"
+        required: false
+        default: ""
+      plunder_ref:
+        description: "Plunder branch/tag to build the pack tool from"
+        required: false
+        default: "master"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: packs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Plunder (for the pack tool)
+        uses: actions/checkout@v4
+        with:
+          repository: StefanAngelovski/Plunder
+          ref: ${{ inputs.plunder_ref || 'master' }}
+          path: plunder
+
+      - name: Install tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp zip unzip jq
+
+      - name: Build the pack tool
+        run: plunder/tools/art/build.sh "$RUNNER_TEMP/artpack"
+
+      - name: Build packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          tag="packs-$(date -u +%F)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          args=()
+          [ -n "${{ inputs.only }}" ] && args+=(--only "${{ inputs.only }}")
+          TAG=$tag ./build-packs.sh "$RUNNER_TEMP/artpack" out "${args[@]}"
+
+      - name: Match report (how many catalog games get a cover)
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/StefanAngelovski/Plunder/catalog/catalog.tsv.gz | gunzip > "$RUNNER_TEMP/catalog.tsv"
+          grep -v '^#' consoles.tsv | awk -F'\t' 'NF>=3{print $1"\t"$1}' > "$RUNNER_TEMP/consolemap.tsv"
+          {
+            echo "Cover packs built $(date -u +%F) from [libretro-thumbnails](https://github.com/libretro-thumbnails)."
+            echo
+            echo "Share of each site's games that get a cover:"
+            echo
+            "$RUNNER_TEMP/artpack" report out/indexes "$RUNNER_TEMP/catalog.tsv" "$RUNNER_TEMP/consolemap.tsv"
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(jq '.packs|length' out/manifest.json)" -gt 0 ] || { echo "no packs built"; exit 1; }
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          if [ -n "${{ inputs.only }}" ]; then
+            # One-console test build: never becomes the release the app reads.
+            TAG="test-${{ inputs.only }}-$(date -u +%F)"
+            gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+            gh release create "$TAG" out/*.zip out/manifest.json --title "Test: ${{ inputs.only }} covers" --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false
+          else
+            gh release create "$TAG" out/*.zip out/manifest.json --title "Cover packs $TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          fi
+
+      - name: Keep the last 3 releases
+        if: ${{ !inputs.only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt,isPrerelease --jq 'map(select(.isPrerelease|not)) | sort_by(.createdAt) | reverse | .[3:][] | .tagName' |
+            while read -r t; do gh release delete "$t" --yes --cleanup-tag; done

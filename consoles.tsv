@@ -1,0 +1,42 @@
+# Plunder console key<TAB>name shown in Settings -> Artwork<TAB>libretro-thumbnails repo
+# Keys are Plunder's console folder keys (src/app/consolePolicies/ConsoleFolderMap.h).
+GB	Game Boy	Nintendo_-_Game_Boy
+GBC	Game Boy Color	Nintendo_-_Game_Boy_Color
+GBA	Game Boy Advance	Nintendo_-_Game_Boy_Advance
+FC	NES / Famicom	Nintendo_-_Nintendo_Entertainment_System
+SFC	SNES / Super Famicom	Nintendo_-_Super_Nintendo_Entertainment_System
+N64	Nintendo 64	Nintendo_-_Nintendo_64
+NDS	Nintendo DS	Nintendo_-_Nintendo_DS
+3DS	Nintendo 3DS	Nintendo_-_Nintendo_3DS
+VB	Virtual Boy	Nintendo_-_Virtual_Boy
+POKEMINI	Pokémon Mini	Nintendo_-_Pokemon_Mini
+GAMECUBE	GameCube	Nintendo_-_GameCube
+WII	Wii	Nintendo_-_Wii
+MD	Mega Drive / Genesis	Sega_-_Mega_Drive_-_Genesis
+MS	Master System	Sega_-_Master_System_-_Mark_III
+GG	Game Gear	Sega_-_Game_Gear
+SEGACD	Sega CD / Mega-CD	Sega_-_Mega-CD_-_Sega_CD
+SEGA32X	Sega 32X	Sega_-_32X
+SATURN	Saturn	Sega_-_Saturn
+DC	Dreamcast	Sega_-_Dreamcast
+SG1000	SG-1000	Sega_-_SG-1000
+PICO	Sega Pico	Sega_-_PICO
+PS	PlayStation	Sony_-_PlayStation
+PS2	PlayStation 2	Sony_-_PlayStation_2
+PSP	PSP	Sony_-_PlayStation_Portable
+PSV	PS Vita	Sony_-_PlayStation_Vita
+PCE	PC Engine / TurboGrafx-16	NEC_-_PC_Engine_-_TurboGrafx_16
+NGP	Neo Geo Pocket	SNK_-_Neo_Geo_Pocket
+NGC	Neo Geo Pocket Color	SNK_-_Neo_Geo_Pocket_Color
+WS	WonderSwan	Bandai_-_WonderSwan
+WSC	WonderSwan Color	Bandai_-_WonderSwan_Color
+LYNX	Atari Lynx	Atari_-_Lynx
+ATARI2600	Atari 2600	Atari_-_2600
+ATARI5200	Atari 5200	Atari_-_5200
+ATARI7800	Atari 7800	Atari_-_7800
+JAGUAR	Atari Jaguar	Atari_-_Jaguar
+COLECO	ColecoVision	Coleco_-_ColecoVision
+INTELLIVISION	Intellivision	Mattel_-_Intellivision
+VECTREX	Vectrex	GCE_-_Vectrex
+PANASONIC	3DO	The_3DO_Company_-_3DO
+XBOX	Xbox	Microsoft_-_Xbox
