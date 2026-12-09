@@ -28,7 +28,7 @@ done
 here=$(cd "$(dirname "$0")" && pwd)
 REPO=${REPO:-StefanAngelovski/plunder-art}
 TAG=${TAG:-packs-$(date -u +%F)}
-version=${TAG#packs-}
+version=$(grep -oE "[0-9]{4}-[0-9]{2}-[0-9]{2}$" <<<"$TAG" || echo "$TAG")   # the date at the end of the tag
 PREVIOUS_BASE=${PREVIOUS_BASE:-https://github.com/$REPO/releases/latest/download}
 work=$(mktemp -d)
 mkdir -p "$out"

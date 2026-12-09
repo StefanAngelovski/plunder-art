@@ -48,7 +48,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          tag="packs-$(date -u +%F)"
+          # A one-console test build gets its own tag: it must never touch the real release.
+          if [ -n "${{ inputs.only }}" ]; then tag="test-${{ inputs.only }}-$(date -u +%F)"; else tag="packs-$(date -u +%F)"; fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
           args=()
           [ -n "${{ inputs.only }}" ] && args+=(--only "${{ inputs.only }}")
@@ -72,11 +73,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           [ "$(jq '.packs|length' out/manifest.json)" -gt 0 ] || { echo "no packs built"; exit 1; }
+          # Same-day rebuild: replace that day's release of the same kind ($TAG is
+          # "test-<KEY>-<date>" for one-console runs, so the real release is never touched).
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
           if [ -n "${{ inputs.only }}" ]; then
             # One-console test build: never becomes the release the app reads.
-            TAG="test-${{ inputs.only }}-$(date -u +%F)"
-            gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
             gh release create "$TAG" out/*.zip out/manifest.json --title "Test: ${{ inputs.only }} covers" --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false
           else
             gh release create "$TAG" out/*.zip out/manifest.json --title "Cover packs $TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest
